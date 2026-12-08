@@ -422,7 +422,7 @@ function hear(raw){if(!raw)return;let s=fixWords(raw.trim());s=s.replace(/([1-8�
  m=s.match(/(頬側|舌側|口蓋側)\s*(から)?\s*(行きます|行く|いく)/);
  if(m){const rest=s.slice(m.index+m[0].length).trim();if(m[2]&&pause===null&&!UNDO.length)heardMsg('「'+raw.trim()+'」 → '+m[1]+'からはじめます');else hear1(m[1]+'行きます');if(rest)hear1(rest);return}
  m=s.match(/(次|つぎ)\s*(に|へ)?\s*(行きます|行く|いく|進む|行って)/)||s.match(/(次|つぎ)\s*$/);if(m&&(m.index>0||m[0].length<s.length)){const pre=s.slice(0,m.index).trim(),rest=s.slice(m.index+m[0].length).trim();if(pre)hear1(pre);hear1('次');if(rest)hear(rest);return}
- if(/^(左下|右下)\s*(の歯)?\s*(行きます|いきます|行く|いく)$/.test(s.replace(/[\s、。]/g,''))&&(pause!==null?pause<2:(SEQ[cur]&&!SEQ[cur].mob&&SEQ[cur].si<2))){toFace(2);say(raw,'下 頬側へ（左下7から）');return}
+ if(/^(左下|右下)\s*(の歯)?\s*(行きます|いきます|行く|いく)$/.test(s.replace(/[\s、。]/g,''))&&(()=>{const lb=SEGS.findIndex(x=>x.name==='下 頬側'),f=pause!==null?pause:(SEQ[cur]&&!SEQ[cur].mob?SEQ[cur].si:9);return f<lb})()){toFace(SEGS.findIndex(x=>x.name==='下 頬側'));say(raw,'下 頬側へ（左下7から）');return}
  hear1(s)}
 let QUIET=false;
 function hear1(raw){
@@ -1032,4 +1032,25 @@ function resendExam(){showRec();return loadH2C().then(()=>new Promise(r=>setTime
  const session=examSession,input=examInput();return api('saveExam',examP(false,c.toDataURL('image/png').split(',')[1])).then(r=>{if(session===examSession)savedInput=input;SAVED=r||SAVED})}).catch(e=>console.log('検査の送り直しができません',e.message)).finally(()=>{rv.style.display='none'})}
 {const _sd=saveDoc;saveDoc=function(){if(!(SENT&&SAVED&&t2.value&&memo.value.trim()))return _sd.apply(this,arguments);const b=document.getElementById('dsave');if(b){b.disabled=true;b.textContent='保存しています…'}const a=document.getElementById('dfree');if(a)DFREE=a.value;
  (SAVEP||Promise.resolve()).then(resendExam).then(()=>{if(b)b.disabled=false;_sd()})}}
-</script><div id="rot"><div style="font-size:64px">⟲</div>iPadを横向きにしてください<div style="font-size:16px;font-weight:normal;opacity:.8">P検アプリは横向きで使います（入れた数字は消えません）</div></div><div id="ver" style="position:fixed;right:8px;top:4px;z-index:60;font-size:11px;color:#9aa;background:rgba(255,255,255,.8);padding:1px 6px;border-radius:4px">版 11/28-14:00</div></body></html>
+
+// ===== 測り始める面を選べる（iPadごとに覚える）12/8 院長 =====
+// 上顎から＝上口蓋側→上頬側→下頬側→下舌側、下顎から＝下頬側（左下8から）→下舌側→上口蓋側→上頬側、最後に動揺度
+const SEG0=SEGS.slice(0,4);
+let SFACE=+(lsg('pkenStart')||0);SFACE=SFACE>=2?2:0; // 12/8 院長：上顎からか下顎からの2つだけ
+function applyStart(st){const kc=cur<SEQ.length?key(SEQ[cur]):null,kl=last>=0&&SEQ[last]?key(SEQ[last]):null;
+ SEGS.splice(0,4,...[0,1,2,3].map(i=>SEG0[(st+i)%4]));const mobs=SEQ.filter(p=>p.mob);SEQ.length=0;
+ SEGS.slice(0,4).forEach((s,si)=>s.teeth.forEach(([q,t,o])=>o.split('').forEach(x=>SEQ.push({si,q,t,surf:s.surf,site:x}))));mobs.forEach(p=>SEQ.push(p));
+ const started=Object.keys(pd).length||Object.keys(mob).length;
+ if(!started){cur=skip(0);last=-1}else{cur=kc?SEQ.findIndex(p=>key(p)===kc):SEQ.length;last=kl?SEQ.findIndex(p=>key(p)===kl):-1}
+ pause=null;EDIT=null;UNDO=[];try{RSNAP={};RDONE={};RAPP={}}catch(e){}}
+function setStart(st){SFACE=st;lss('pkenStart',String(st));applyStart(st);showStart();const o=document.getElementById('stz2');if(o)o.remove();draw();try{savedInput=Object.keys(pd).length?savedInput:examInput()}catch(e){}}
+const SEGHINT=['左上8から','','左下8から',''];
+function showStart(){const b=document.getElementById('stb');if(b)b.innerHTML='始める <b>'+SEG0[SFACE].name.replace(' ','')+'</b> ▾'}
+function openStart(){let o=document.getElementById('stz2');if(!o){o=document.createElement('div');o.id='stz2';o.style.cssText='position:fixed;inset:0;background:rgba(20,30,50,.55);z-index:90;display:flex;align-items:center;justify-content:center';o.onclick=e=>{if(e.target===o)o.remove()};document.body.appendChild(o)}
+ const ord=i=>[0,1,2,3].map(k=>SEG0[(i+k)%4].name.replace(' ','')).join(' → ')+' → 動揺度';
+ o.innerHTML='<div style="background:#fff;border-radius:16px;padding:22px;width:640px;max-width:92vw"><div style="font-size:22px;font-weight:700;margin-bottom:6px">どこから測りますか</div><div style="font-size:14px;color:#667;margin-bottom:12px">このiPadは次も同じ順番で開きます。測った数字は消えません。</div><div style="display:grid;gap:10px">'+
+ [0,2].map(i=>'<button onclick="setStart('+i+')" style="text-align:left;padding:14px 18px;border-radius:12px;border:3px solid '+(SFACE===i?'#2563EB;background:#EEF4FF':'#d5dbe5;background:#fff')+';color:#1E2A44"><b style="font-size:22px">'+SEG0[i].name+'</b><span style="font-size:15px;color:#556;margin-left:8px">（'+SEGHINT[i]+'）</span>'+(SFACE===i?'<span style="font-size:14px;color:#2563EB;margin-left:8px">いま使用中</span>':'')+'<br><span style="font-size:14px;color:#667">'+ord(i)+'</span></button>').join('')+
+ '</div><div style="text-align:right;margin-top:12px"><button onclick="document.getElementById(\'stz2\').remove()" style="font-size:17px;padding:12px 24px;border-radius:10px;border:1px solid #ccd;background:#f4f6fa">閉じる</button></div></div>'}
+(function(){const m=document.getElementById('mode');if(!m)return;const b=document.createElement('div');b.id='stb';b.className='f';b.style.cssText='cursor:pointer;margin-left:8px';b.onclick=openStart;m.after(b);showStart()})();
+if(SFACE){applyStart(SFACE);try{draw();savedInput=examInput()}catch(e){}}
+</script><div id="rot"><div style="font-size:64px">⟲</div>iPadを横向きにしてください<div style="font-size:16px;font-weight:normal;opacity:.8">P検アプリは横向きで使います（入れた数字は消えません）</div></div><div id="ver" style="position:fixed;right:8px;top:4px;z-index:60;font-size:11px;color:#9aa;background:rgba(255,255,255,.8);padding:1px 6px;border-radius:4px">版 12/08-11:55</div></body></html>
