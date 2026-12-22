@@ -774,7 +774,8 @@ function saveRec(){const b=document.getElementById('savebtn'),g=document.getElem
  const _sc=showCmp;showCmp=function(){_sc();const h=pq2.querySelector('h4');if(h)h.textContent=PREV.date?'前回 '+PREV.date+'　PCR '+PREV.pcr+'%':'前回なし'};
  newPatient0()})();
 function newPatient0(){memo.value='';document.querySelectorAll('.row .card .chip.on').forEach(c=>c.classList.remove('on'));clr(T3);T4.clear();PREVREC.length=0;HIST.length=0;PREV.pcr=PREV.bop=PREV.p4=null;PREV.date='';drawTools();drawRec();draw();
- document.getElementById('savenote').textContent='押すと検査タブに残り、用紙の画像がNoteに入って、そのまま文書（口腔衛生管理）が開きます';setTimeout(()=>{START=true;openUI();const o=document.getElementById('uiz');if(o){const h=o.firstElementChild&&o.firstElementChild.firstElementChild;if(h)h.textContent='はじめに：入力のしかたを選んでください';const go=()=>{o.remove();if(START){START=false;startKno()}};o.onclick=e=>{if(e.target===o)go()};const bs=o.querySelectorAll('button');if(bs.length)bs[bs.length-1].onclick=go}},400)}
+ document.getElementById('savenote').textContent='押すと検査タブに残り、用紙の画像がNoteに入って、そのまま文書（口腔衛生管理）が開きます';setTimeout(()=>{if((new URLSearchParams(location.search).get('no')||'').replace(/[^0-9]/g,'')){startKno();return} // 12/22 院長A：入口から番号つきで来たら入力のしかたは前回のまま、すぐ担当選択へ
+ START=true;openUI();const o=document.getElementById('uiz');if(o){const h=o.firstElementChild&&o.firstElementChild.firstElementChild;if(h)h.textContent='はじめに：入力のしかたを選んでください';const go=()=>{o.remove();if(START){START=false;startKno()}};o.onclick=e=>{if(e.target===o)go()};const bs=o.querySelectorAll('button');if(bs.length)bs[bs.length-1].onclick=go}},400)}
 let START=false;{const _u=setUI;setUI=function(m){_u(m);if(START){START=false;setTimeout(startKno,150)}}}
 {const _dr=drawRec;drawRec=function(){_dr();if(!PREVREC.length)prevrec.innerHTML=''}}
 drawRec();
@@ -1057,7 +1058,7 @@ function openStart(){let o=document.getElementById('stz2');if(!o){o=document.cre
  '</div><div style="text-align:right;margin-top:12px"><button onclick="document.getElementById(\'stz2\').remove()" style="font-size:17px;padding:12px 24px;border-radius:10px;border:1px solid #ccd;background:#f4f6fa">閉じる</button></div></div>'}
 (function(){const m=document.getElementById('mode');if(!m)return;const b=document.createElement('div');b.id='stb';b.className='f';b.style.cssText='cursor:pointer;margin-left:8px';b.onclick=openStart;m.after(b);showStart()})();
 if(SFACE){applyStart(SFACE);try{draw();savedInput=examInput()}catch(e){}}
-</script><div id="rot"><div style="font-size:64px">⟲</div>iPadを横向きにしてください<div style="font-size:16px;font-weight:normal;opacity:.8">P検アプリは横向きで使います（入れた数字は消えません）</div></div><div id="ver" style="position:fixed;right:8px;top:4px;z-index:60;font-size:11px;color:#9aa;background:rgba(255,255,255,.8);padding:1px 6px;border-radius:4px">版 12/22-15:58</div><script>
+</script><div id="rot"><div style="font-size:64px">⟲</div>iPadを横向きにしてください<div style="font-size:16px;font-weight:normal;opacity:.8">P検アプリは横向きで使います（入れた数字は消えません）</div></div><div id="ver" style="position:fixed;right:8px;top:4px;z-index:60;font-size:11px;color:#9aa;background:rgba(255,255,255,.8);padding:1px 6px;border-radius:4px">版 12/22-16:01</div><script>
 /* 12/21 入口・ほかのアプリから ?no=番号 で来たら、番号を入れ直さずその患者さんで始める */
 var PRESET_NO=(new URLSearchParams(location.search).get('no')||'').replace(/[^0-9]/g,'').slice(0,8);
 function startKno(){const n=PRESET_NO;PRESET_NO='';if(n){newPatient(n);openStaff()}else openKno()}
