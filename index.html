@@ -585,8 +585,12 @@ function chkVer(){fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})
 setTimeout(chkVer,1500);setInterval(chkVer,180000);
 // 保存先（院長のSheet）とのやりとり。合言葉はこのiPadにだけ覚える
 const GAS='https://script.google.com/macros/s/AKfycbx47lC3X8VkaV7svIP-rkKSO-Uir09OIJE6Yr_pF2VRgz_Ua0lA2rSS578ARMwDMJsq/exec';
-function pkey(){let k='';try{k=localStorage.getItem('pkenKey')||''}catch(x){}if(!k){k=prompt('合言葉を入れてください（このiPadで1回だけ）')||'';try{localStorage.setItem('pkenKey',k)}catch(x){}}return k}
-function api(action,data){return fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,key:pkey(),data})}).then(r=>r.json()).then(j=>{if(!j.ok){if(j.error==='合言葉がちがいます'){try{localStorage.removeItem('pkenKey')}catch(x){}}throw new Error(j.error)}return j.result})}
+// 12/22 合言葉：1回の表示で聞くのは1度だけ（開いた直後の5〜6回の読み込みで何度も出ていた）。空は覚えない。入口からは #k= で受け取る
+let PKMEM='',PKASKED=false,PKWRONG=false;
+(function(){const m=location.hash.match(/[#&]k=([^&]*)/);if(m){const k=decodeURIComponent(m[1]);if(k){PKMEM=k;try{localStorage.setItem('pkenKey',k)}catch(x){}}history.replaceState(null,'',location.pathname+location.search)}})();
+function pkey(){let k=PKMEM;if(!k){try{k=localStorage.getItem('pkenKey')||''}catch(x){}}if(!k&&!PKASKED){PKASKED=true;k=(prompt('合言葉を入れてください（このiPadで1回だけ）')||'').trim();if(k){try{localStorage.setItem('pkenKey',k)}catch(x){}}}PKMEM=k;return k}
+function pkWrong(){PKMEM='';try{localStorage.removeItem('pkenKey')}catch(x){}if(!PKWRONG){PKWRONG=true;PKASKED=false;setTimeout(()=>alert('合言葉がちがいます。次に聞かれたら、P検で決めた合言葉を入れてください。'),0)}}
+function api(action,data){return fetch(GAS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,key:pkey(),data})}).then(r=>r.json()).then(j=>{if(!j.ok){if(j.error==='合言葉がちがいます'){pkWrong()}throw new Error(j.error)}return j.result})}
 drawLog();
 
 /* 担当：Sheet「設定」E列の名字を読み、タップで選ぶ（iPadごとに最後の人を覚える） */
@@ -1053,7 +1057,7 @@ function openStart(){let o=document.getElementById('stz2');if(!o){o=document.cre
  '</div><div style="text-align:right;margin-top:12px"><button onclick="document.getElementById(\'stz2\').remove()" style="font-size:17px;padding:12px 24px;border-radius:10px;border:1px solid #ccd;background:#f4f6fa">閉じる</button></div></div>'}
 (function(){const m=document.getElementById('mode');if(!m)return;const b=document.createElement('div');b.id='stb';b.className='f';b.style.cssText='cursor:pointer;margin-left:8px';b.onclick=openStart;m.after(b);showStart()})();
 if(SFACE){applyStart(SFACE);try{draw();savedInput=examInput()}catch(e){}}
-</script><div id="rot"><div style="font-size:64px">⟲</div>iPadを横向きにしてください<div style="font-size:16px;font-weight:normal;opacity:.8">P検アプリは横向きで使います（入れた数字は消えません）</div></div><div id="ver" style="position:fixed;right:8px;top:4px;z-index:60;font-size:11px;color:#9aa;background:rgba(255,255,255,.8);padding:1px 6px;border-radius:4px">版 12/22-10:35</div><script>
+</script><div id="rot"><div style="font-size:64px">⟲</div>iPadを横向きにしてください<div style="font-size:16px;font-weight:normal;opacity:.8">P検アプリは横向きで使います（入れた数字は消えません）</div></div><div id="ver" style="position:fixed;right:8px;top:4px;z-index:60;font-size:11px;color:#9aa;background:rgba(255,255,255,.8);padding:1px 6px;border-radius:4px">版 12/22-14:50</div><script>
 /* 12/21 入口・ほかのアプリから ?no=番号 で来たら、番号を入れ直さずその患者さんで始める */
 var PRESET_NO=(new URLSearchParams(location.search).get('no')||'').replace(/[^0-9]/g,'').slice(0,8);
 function startKno(){const n=PRESET_NO;PRESET_NO='';if(n){newPatient(n);openStaff()}else openKno()}
@@ -1061,14 +1065,15 @@ function startKno(){const n=PRESET_NO;PRESET_NO='';if(n){newPatient(n);openStaff
 window.APPNAV={self:'P検',no:()=>window.__pkNo||'',name:()=>(typeof NMC!=='undefined'&&NMC[window.__pkNo])||'',
  guard:()=>!hasUnsavedInput()||confirm('保存していない入力があります。移ると消えます。移りますか？'),
  lift:['#tbar','#ver'],extra:(document.getElementById('tbar')||{}).offsetHeight||0};
-/* ===== 下の帯：同じ患者さんのまま 技工・P検・AI録音 を行き来（12/22 院長決定 案A）=====
+/* ===== 下の帯：同じ患者さんのまま 技工・P検・AI録音・見積 を行き来（12/22 院長決定 案A）=====
    各アプリで window.APPNAV = {self, no(), name(), guard(), lift:[セレクタ]} を先に決めておく */
 (function(){
  var C=window.APPNAV||{}, H=72;
  var HUB='https://script.google.com/macros/s/AKfycbz6AGsJJCSB7efqtYjx0wlCjuJ7qHe5BMvuYQ-jwu4eyuyknQ9NOg1YBntYqLhaBvLSFg/exec?app=hub';
  var APPS=[['技工','https://script.google.com/macros/s/AKfycbwhvmS1A3ETk49z-ZWx771gQfEhsrcDCLKE3V4_awx8du5a3gq77gy7qWziscDQ5DSX/exec?','M6 4H4v18h16V4h-2 M9 2h6v4H9z M8 11h8M8 16h5'],
   ['P検','https://chihayahirodc.github.io/pken/?','M12 4C2 -1 2 8 5 12C6 15 6 22 9 21C10 21 10 14 12 14S14 21 15 21C18 22 18 15 19 12C22 8 22 -1 12 4L15 5'],
-  ['AI録音','https://script.google.com/macros/s/AKfycbz6AGsJJCSB7efqtYjx0wlCjuJ7qHe5BMvuYQ-jwu4eyuyknQ9NOg1YBntYqLhaBvLSFg/exec?app=rec&','M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1 -6 0z M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6']];
+  ['AI録音','https://script.google.com/macros/s/AKfycbz6AGsJJCSB7efqtYjx0wlCjuJ7qHe5BMvuYQ-jwu4eyuyknQ9NOg1YBntYqLhaBvLSFg/exec?app=rec&','M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1 -6 0z M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6'],
+  ['見積','https://script.google.com/macros/s/AKfycbz6AGsJJCSB7efqtYjx0wlCjuJ7qHe5BMvuYQ-jwu4eyuyknQ9NOg1YBntYqLhaBvLSFg/exec?','M6 2h9l4 4v16H6z M14 2v5h5 M9 12h7M9 16h7M9 20h4']];
  var NEXT='M9 11a4 4 0 1 0 0-8 4 4 0 1 0 0 8M2 21v-2a7 5 0 0 1 14 0v2M17 11h6m-3-3v6';
  function ic(d){return '<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>'}
  var css=document.createElement('style');css.textContent=
@@ -1080,7 +1085,7 @@ window.APPNAV={self:'P検',no:()=>window.__pkNo||'',name:()=>(typeof NMC!=='unde
  '#anb .who{line-height:1.25;min-width:0}#anb .who b{font-size:19px;letter-spacing:.02em}#anb .who b span{margin-left:10px}'+
  '#anb .who small{display:block;font-size:12px;color:#59687b;margin-top:3px}'+
  '#anb .ap{margin-left:auto;display:flex;gap:10px}'+
- '@media (max-width:760px){#anb{gap:8px;padding:0 8px}#anb .who small{display:none}#anb .who b{font-size:15px}#anb .who b span{display:block;margin:0}#anb a{min-width:0;padding:0 10px;font-size:15px;gap:6px}#anb a.nx span{display:none}#anb .ap{gap:6px}}';
+ '@media (max-width:900px){#anb{gap:8px;padding:0 8px}#anb .who small{display:none}#anb .who b{font-size:15px}#anb .who b span{display:block;margin:0}#anb a{min-width:0;padding:0 10px;font-size:15px;gap:6px}#anb a.nx span{display:none}#anb .ap{gap:6px}}';
  document.head.appendChild(css);
  var bar=document.createElement('div');bar.id='anb';
  function no(){try{return String((C.no&&C.no())||'').normalize('NFKC').replace(/[^0-9]/g,'')}catch(e){return ''}}
