@@ -1058,7 +1058,7 @@ function openStart(){let o=document.getElementById('stz2');if(!o){o=document.cre
  '</div><div style="text-align:right;margin-top:12px"><button onclick="document.getElementById(\'stz2\').remove()" style="font-size:17px;padding:12px 24px;border-radius:10px;border:1px solid #ccd;background:#f4f6fa">閉じる</button></div></div>'}
 (function(){const m=document.getElementById('mode');if(!m)return;const b=document.createElement('div');b.id='stb';b.className='f';b.style.cssText='cursor:pointer;margin-left:8px';b.onclick=openStart;m.after(b);showStart()})();
 if(SFACE){applyStart(SFACE);try{draw();savedInput=examInput()}catch(e){}}
-</script><div id="rot"><div style="font-size:64px">⟲</div>iPadを横向きにしてください<div style="font-size:16px;font-weight:normal;opacity:.8">P検アプリは横向きで使います（入れた数字は消えません）</div></div><div id="ver" style="position:fixed;right:8px;top:4px;z-index:60;font-size:11px;color:#9aa;background:rgba(255,255,255,.8);padding:1px 6px;border-radius:4px">版 12/22-16:01</div><script>
+</script><div id="rot"><div style="font-size:64px">⟲</div>iPadを横向きにしてください<div style="font-size:16px;font-weight:normal;opacity:.8">P検アプリは横向きで使います（入れた数字は消えません）</div></div><div id="ver" style="position:fixed;right:8px;top:4px;z-index:60;font-size:11px;color:#9aa;background:rgba(255,255,255,.8);padding:1px 6px;border-radius:4px">版 12/24-09:05</div><script>
 /* 12/21 入口・ほかのアプリから ?no=番号 で来たら、番号を入れ直さずその患者さんで始める */
 var PRESET_NO=(new URLSearchParams(location.search).get('no')||'').replace(/[^0-9]/g,'').slice(0,8);
 function startKno(){const n=PRESET_NO;PRESET_NO='';if(n){newPatient(n);openStaff()}else openKno()}
@@ -1075,6 +1075,7 @@ window.APPNAV={self:'P検',no:()=>window.__pkNo||'',name:()=>(typeof NMC!=='unde
   ['P検','https://chihayahirodc.github.io/pken/?','M12 4C2 -1 2 8 5 12C6 15 6 22 9 21C10 21 10 14 12 14S14 21 15 21C18 22 18 15 19 12C22 8 22 -1 12 4L15 5'],
   ['AI録音','https://script.google.com/macros/s/AKfycbz6AGsJJCSB7efqtYjx0wlCjuJ7qHe5BMvuYQ-jwu4eyuyknQ9NOg1YBntYqLhaBvLSFg/exec?app=rec&','M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1 -6 0z M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6'],
   ['見積','https://script.google.com/macros/s/AKfycbz6AGsJJCSB7efqtYjx0wlCjuJ7qHe5BMvuYQ-jwu4eyuyknQ9NOg1YBntYqLhaBvLSFg/exec?','M6 2h9l4 4v16H6z M14 2v5h5 M9 12h7M9 16h7M9 20h4']];
+  var EXT=[['アポツール','https://calendar.stransa.co.jp/','M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5'],['Note',((/iPad|iPhone/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))?'shortcuts://run-shortcut?name='+encodeURIComponent('Noteを開く'):'https://medicalbox.stransa.co.jp/'),'M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 16h5']];
  var NEXT='M9 11a4 4 0 1 0 0-8 4 4 0 1 0 0 8M2 21v-2a7 5 0 0 1 14 0v2M17 11h6m-3-3v6';
  function ic(d){return '<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>'}
  var css=document.createElement('style');css.textContent=
@@ -1086,7 +1087,10 @@ window.APPNAV={self:'P検',no:()=>window.__pkNo||'',name:()=>(typeof NMC!=='unde
  '#anb .who{line-height:1.25;min-width:0}#anb .who b{font-size:19px;letter-spacing:.02em}#anb .who b span{margin-left:10px}'+
  '#anb .who small{display:block;font-size:12px;color:#59687b;margin-top:3px}'+
  '#anb .ap{margin-left:auto;display:flex;gap:10px}'+
- '@media (max-width:900px){#anb{gap:8px;padding:0 8px}#anb .who small{display:none}#anb .who b{font-size:15px}#anb .who b span{display:block;margin:0}#anb a{min-width:0;padding:0 10px;font-size:15px;gap:6px}#anb a.nx span{display:none}#anb .ap{gap:6px}}';
+ '#anb a.ex{min-width:0;padding:0 12px;font-size:15px;border-style:dashed;gap:6px}#anb .sep{width:1px;height:36px;background:#dbe2e8;margin:0 2px;flex:none}'+
+ '#anb .tst{position:fixed;left:50%;bottom:'+(H+12)+'px;transform:translateX(-50%);background:#1e2a44;color:#fff;font-size:16px;padding:12px 20px;border-radius:12px;display:none;white-space:nowrap}'+
+ '#anb a{white-space:nowrap}@media (max-width:1300px){#anb a{min-width:0;padding:0 14px}#anb .who small{display:none}#anb a.nx span{display:none}}'+
+ '@media (max-width:900px){#anb{gap:8px;padding:0 8px}#anb .who small{display:none}#anb .who b{font-size:15px}#anb .who b span{display:block;margin:0}#anb a{min-width:0;padding:0 10px;font-size:15px;gap:6px}#anb a.nx span{display:none}#anb .ap{gap:6px}#anb a.ex span{display:none}}';
  document.head.appendChild(css);
  var bar=document.createElement('div');bar.id='anb';
  function no(){try{return String((C.no&&C.no())||'').normalize('NFKC').replace(/[^0-9]/g,'')}catch(e){return ''}}
@@ -1096,8 +1100,8 @@ window.APPNAV={self:'P検',no:()=>window.__pkNo||'',name:()=>(typeof NMC!=='unde
  function draw(){var n=no(),m=nm(),k=n+'|'+m;if(k===last)return;last=k;var q=n?'no='+n:'';
   bar.innerHTML='<a class="nx" target="_top" href="'+HUB+'">'+ic(NEXT)+'<span>次の患者さんへ</span></a>'+
    '<div class="who"><b>'+(n?n:'カルテ番号なし')+(m?'<span>'+m.replace(/[<>&]/g,'')+' 様</span>':'')+'</b><small>お名前は画面に表示するだけで、保存しません。</small></div>'+
-   '<div class="ap">'+APPS.map(function(a){return a[0]===C.self?'<a class="on">'+ic(a[2])+a[0]+'</a>':'<a target="_top" href="'+a[1]+q+'">'+ic(a[2])+a[0]+'</a>'}).join('')+'</div>'}
- bar.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;if(!a.href){e.preventDefault();return}if(!ok())e.preventDefault()});
+   '<div class="ap">'+APPS.map(function(a){return a[0]===C.self?'<a class="on">'+ic(a[2])+a[0]+'</a>':'<a target="_top" href="'+a[1]+q+'">'+ic(a[2])+a[0]+'</a>'}).join('')+'<span class="sep"></span>'+EXT.map(function(a){return '<a class="ex" target="'+(a[1].indexOf('shortcuts:')===0?'_top':'_blank')+'" rel="noopener" href="'+a[1]+'">'+ic(a[2])+'<span>'+a[0]+'</span></a>'}).join('')+'</div><div class="tst"></div>'}
+ bar.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;if(a.classList.contains('ex')){var n=no(),t=bar.querySelector('.tst');if(n){try{var ta=document.createElement('textarea');ta.value=n;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,99);document.execCommand('copy');ta.remove()}catch(x){}try{navigator.clipboard&&navigator.clipboard.writeText(n).catch(function(){})}catch(x){}if(t){t.textContent='カルテ番号 '+n+' をコピーしました。検索欄に貼ってください';t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none'},3500)}}return}if(!a.href){e.preventDefault();return}if(!ok())e.preventDefault()});
  function put(){document.body.appendChild(bar);document.body.style.paddingBottom=(H+(C.extra||0))+'px';
   (C.lift||[]).forEach(function(s){document.querySelectorAll(s).forEach(function(el){var b=parseFloat(getComputedStyle(el).bottom)||0;el.style.bottom=(b+H)+'px'})});
   draw();setInterval(draw,1000)}
